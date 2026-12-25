@@ -127,6 +127,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 .app{margin-bottom:20px;padding:0 0 18px}
 .coverwrap{position:relative}
 .app img.cover{width:100%;aspect-ratio:16/10.5;object-fit:cover;display:block;transition:transform .7s ease}
+.app img.cover.square{aspect-ratio:1/1}
 .app:hover img.cover{transform:scale(1.04)}
 .coverwrap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(10,5,24,.88) 100%)}
 .cover-title{position:absolute;left:18px;right:18px;bottom:12px;z-index:2}
@@ -278,6 +279,18 @@ footer a{color:#c4b5fd}
 <div class="comments"></div>
 <button class="report" onclick="reportError('CAVO EDIT')">Reportar un error en CAVO EDIT</button>
 </article>
+
+<article class="app glass" data-app="corona">
+<div class="coverwrap"><span class="badge soon">👑 PRÓXIMAMENTE</span>
+<img class="cover square" id="coronaImg" loading="lazy" decoding="async" src="poster.jpg" data-b64="corona.webp.b64" alt="CORONA EN ALTO — juego de parkour de ARZEO Developers">
+<div class="cover-title"><h3>CORONA EN ALTO</h3></div></div>
+<div class="body"><p>El nuevo juego de parkour de ARZEO: salta azotea en azotea por la ciudad de noche, recoge gemas y mantén la corona en alto. 👑🌙</p>
+<div class="meta"><span>🏃 Parkour</span><span>🌃 Azoteas de noche</span><span>👑 Próximamente</span></div></div>
+<button class="dl shine" onclick="notifyCorona()" style="border:0;cursor:pointer;width:calc(100% - 36px);font-family:Outfit,sans-serif;background:linear-gradient(92deg,#7c3aed,#db2777);box-shadow:0 16px 38px rgba(219,39,119,.42),inset 0 1px 0 rgba(255,255,255,.5)">🔔 Avísame cuando salga</button>
+<p class="note">Déjale tu correo en el formulario y ARZEO te avisa al salir</p>
+<div class="social"></div>
+<div class="comments"></div>
+</article>
 </section>
 
 <h2>Contacto</h2>
@@ -289,9 +302,9 @@ footer a{color:#c4b5fd}
 <label>Tu correo (para avisarte cuando se corrija)</label>
 <input id="f-email" type="email" maxlength="120" placeholder="tucorreo@ejemplo.com" autocomplete="email">
 <label>Tipo de mensaje</label>
-<select id="f-tipo"><option value="Marca / colaboración">Marca / colaboración</option><option value="Reportar un error">Reportar un error en una aplicación</option><option value="Otro">Otro</option></select>
-<label>Aplicación (si es un error)</label>
-<select id="f-app"><option value="">—</option><option>RACERYN</option><option>CAVO EDIT</option></select>
+<select id="f-tipo"><option value="Marca / colaboración">Marca / colaboración</option><option value="Reportar un error">Reportar un error en una aplicación</option><option value="Avísame cuando salga">Avísame cuando salga un juego</option><option value="Otro">Otro</option></select>
+<label>Aplicación o juego</label>
+<select id="f-app"><option value="">—</option><option>RACERYN</option><option>CAVO EDIT</option><option>CORONA EN ALTO</option></select>
 <label>Tu mensaje</label>
 <textarea id="f-msg" rows="4" maxlength="1000" placeholder="Escribe tu mensaje para ARZEO…"></textarea>
 <input class="hp" id="f-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -356,8 +369,11 @@ function initSocial(el){
  btn.onclick=async()=>{const t=inp.value.trim();if(!t)return;const n=nameInp.value.trim()||"Visitante";localStorage.setItem("arzeo-name",n);btn.disabled=true;const arr=await kvGet("comments-"+app)||[];arr.push({n:n,t:t,ts:Date.now()});await kvPut("comments-"+app,arr.slice(-200));inp.value="";btn.disabled=false;loadComments()};
  inp.addEventListener("keydown",e=>{if(e.key==="Enter")btn.click()});
 }
+const coronaImg=document.getElementById("coronaImg");
+if(coronaImg){new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();fetch(coronaImg.dataset.b64).then(r=>r.text()).then(t=>{const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);coronaImg.src=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}))}).catch(()=>{})}},{rootMargin:"300px"}).observe(coronaImg)}
 async function dlCavo(e){e.preventDefault();const btn=e.currentTarget;const old=btn.textContent;btn.textContent="Descargando…";try{const t=await (await fetch("https://rawcdn.githack.com/EnriqueRTn/EnriIA/main/cavo-edit.apk.b64")).text();const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:"application/vnd.android.package-archive"}));const a=document.createElement("a");a.href=url;a.download="CAVO-EDIT.apk";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);btn.textContent="✅ Descargado"}catch(err){btn.textContent=old;alert("No se pudo descargar, inténtalo otra vez")}return false}
 function reportError(app){document.getElementById("f-tipo").value="Reportar un error";document.getElementById("f-app").value=app;document.getElementById("contacto").scrollIntoView({behavior:"smooth"});setTimeout(()=>document.getElementById("f-msg").focus(),650)}
+function notifyCorona(){document.getElementById("f-tipo").value="Avísame cuando salga";document.getElementById("f-app").value="CORONA EN ALTO";const m=document.getElementById("f-msg");if(!m.value)m.value="¡Avísame cuando salga CORONA EN ALTO! 👑";document.getElementById("contacto").scrollIntoView({behavior:"smooth"});setTimeout(()=>document.getElementById("f-email").focus(),650)}
 async function sendMsg(){
  const $=id=>document.getElementById(id),btn=$("f-send"),ok=$("f-ok"),err=$("f-err");
  const msg=$("f-msg").value.trim(),nombre=$("f-nombre").value.trim(),correo=$("f-email").value.trim();
@@ -377,7 +393,7 @@ async function sendMsg(){
   saved=await kvPut("mensajes",arr.slice(-300));
   if(saved){const chk=await kvGet("mensajes")||[];saved=chk.some(m=>m.id===id)}
  }
- const asunto=(tipo==="Reportar un error"?"🐞 Bug en "+(app||"una app"):tipo==="Marca / colaboración"?"👑 Marca / colaboración":"💌 Nuevo mensaje")+" — ARZEO Developers";
+ const asunto=(tipo==="Reportar un error"?"🐞 Bug en "+(app||"una app"):tipo==="Marca / colaboración"?"👑 Marca / colaboración":tipo==="Avísame cuando salga"?"🔔 Quieren aviso de "+(app||"un juego"):"💌 Nuevo mensaje")+" — ARZEO Developers";
  let mailed=false;
  try{
   const dest=["enrique","moya769","@","gmail",".com"].join("");
