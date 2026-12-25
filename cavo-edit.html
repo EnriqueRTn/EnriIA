@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#070a1e">
+<meta name="theme-color" content="#04101f">
+<meta name="application-name" content="CAVO EDIT">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>CAVO EDIT · ARZEO Developers — Editor de video</title>
 <meta name="description" content="CAVO EDIT, el editor de video de ARZEO Developers: edita en tu teléfono con efectos, textos, sonidos y exporta tu video listo para compartir.">
 <meta property="og:title" content="CAVO EDIT · ARZEO Developers">
 <meta property="og:description" content="Editor de video para tu teléfono: efectos, textos animados, sonidos y exportación real. Hecho por ARZEO Developers.">
 <meta property="og:type" content="website">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CAVO EDIT">
-<link rel="icon" data-asset="icon">
+<link rel="icon" type="image/jpeg" data-asset="icon">
+<link rel="apple-touch-icon" data-asset="icon">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#060818;--txt:#f5f7ff;--mut:#a7b1de;--mut2:#7e89bb;--blue:#38bdf8;--cyan:#22d3ee;
@@ -226,6 +228,10 @@ filter:drop-shadow(0 14px 26px rgba(124,58,237,.45))}
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 6.5"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
 <symbol id="i-marker" viewBox="0 0 24 24"><path d="M12 3l6 6-6 6-6-6z"/><path d="M12 15v6"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.5V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.5z"/><path d="M9 11.8l2.2 2.2L15.4 9.6"/></symbol>
+<symbol id="i-home-add" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M12 8v6M9 11h6"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6V4h5v2M6.5 6.5l1 13h9l1-13M10 10.5v6M14 10.5v6"/></symbol>
 </svg>
 <div id="splash" aria-hidden="true"><div class="sp-in"><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-ring"></span><span class="sp-ring sp-ring2"></span>
@@ -263,7 +269,7 @@ filter:drop-shadow(0 14px 26px rgba(124,58,237,.45))}
 <div class="rowhead"><h2>Mis proyectos <span class="count" id="proj-count"></span></h2>
 <button class="pill" id="btn-import"><svg class="ic"><use href="#i-import"/></svg>Importar</button></div>
 <div class="projects" id="projects"></div>
-<p class="foot"><span class="line"></span><b>CAVO EDIT</b> · by ARZEO Developers<br>Crea • Desarrolla • Innova</p>
+<p class="foot"><span class="line"></span><b>CAVO EDIT</b> · de ARZEO Developers<br>Crea • Desarrolla • Innova</p>
 </section>
 
 <section id="scr-settings" class="screen">
@@ -271,7 +277,7 @@ filter:drop-shadow(0 14px 26px rgba(124,58,237,.45))}
 <button class="iconbtn" data-go="home" aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button>
 <h2>Ajustes</h2></div>
 <div class="card setcard"><h3><svg class="ic"><use href="#i-info"/></svg>Aplicación</h3>
-<p class="mut">CAVO EDIT para Android · versión inicial</p></div>
+<p class="mut">Editor de video de ARZEO Developers. Edita en tu teléfono y exporta tu video listo para compartir.</p></div>
 <div class="card setcard switchrow">
 <div><h3><svg class="ic"><use href="#i-chip"/></svg>Usar el chip de video</h3>
 <p class="mut">Vista previa más fluida con varios videos.<br>Apágalo si la vista previa se ve negra o rara.</p></div>
@@ -280,6 +286,14 @@ filter:drop-shadow(0 14px 26px rgba(124,58,237,.45))}
 <p class="mut">Al exportar, el video se descarga en tu teléfono (carpeta Descargas) o lo compartes directo desde CAVO EDIT.</p></div>
 <div class="card setcard"><h3><svg class="ic"><use href="#i-save"/></svg>Proyectos</h3>
 <p class="mut">Se guardan automáticamente mientras editas</p></div>
+
+<div class="card setcard" id="perm-card"><h3><svg class="ic"><use href="#i-shield"/></svg>Permisos del teléfono</h3>
+<p class="mut">CAVO EDIT solo pide cada permiso cuando tocas su botón. Puedes usar la app sin darlos todos.</p>
+<div class="permrows" id="perm-rows-settings"></div>
+<button class="ghostbtn" id="perm-guide-btn">Ver la guía de permisos</button></div>
+<div class="card setcard" id="install-card"><h3><svg class="ic"><use href="#i-home-add"/></svg>Instalar CAVO EDIT</h3>
+<p class="mut" id="install-note">Pon CAVO EDIT en tu pantalla de inicio y ábrela como una app, a pantalla completa.</p>
+<button class="bigbtn" id="install-btn">Instalar / Agregar a pantalla de inicio</button></div>
 <div class="logo-card">
 <img data-asset="logo" alt="ARZEO DEVELOPERS — CREA, DESARROLLA, INNOVA" loading="lazy">
 </div>
@@ -300,7 +314,8 @@ filter:drop-shadow(0 14px 26px rgba(124,58,237,.45))}
 <h3 id="picker-heading">Elige de tu galería</h3>
 <p class="mut" id="picker-sub">Toca el botón y el teléfono te pedirá permiso para ver tus videos y fotos. Puedes elegir varios a la vez.</p>
 <label class="picker-choose" id="picker-choose" for="file-media"><svg class="ic"><use href="#i-folder"/></svg><span id="picker-choose-txt">Elegir de la galería</span></label>
-<div class="picker-fallback" id="picker-fallback">Parece que este visor no dejó abrir la galería. Prueba abriendo este archivo con <b>Chrome</b> en tu teléfono. En la aplicación instalable (APK), CAVO EDIT pedirá el permiso de galería directamente y esto no pasará.</div>
+<label class="ghostbtn picker-cam" id="picker-camera" for="file-camera"><svg class="ic"><use href="#i-camera"/></svg>Grabar con la cámara</label>
+<div class="picker-fallback" id="picker-fallback">Este visor no dejó abrir la galería. Abre CAVO EDIT en <b>Chrome</b> en tu teléfono y toca el botón otra vez: ahí el teléfono te muestra tus videos y fotos para elegir.</div>
 </div>
 <p class="picker-note" id="picker-note">Formato del proyecto: <b id="picker-fmt">9:16</b>. Tus archivos no salen de tu teléfono.</p>
 </section>
@@ -907,7 +922,7 @@ background:radial-gradient(circle,#fff,#e879f9 60%,transparent 72%);animation:sp
 <div class="stagenote" id="stage-note"></div>
 <div class="stageflash" id="stage-flash" aria-hidden="true"><svg class="ic fill"><use id="stage-flash-use" href="#i-play"/></svg></div>
 <div class="ph" id="stage-ph"><img data-asset="icon" alt="">
-<p>Importa un video o una foto para empezar</p></div>
+<p>Importa un video o una foto para empezar<br><span class="ph-sub">Toca Medios abajo o el + de la línea de tiempo</span></p></div>
 <div id="overlay-behind"></div>
 <img class="ovl ovl-img" id="ovl-img" alt="" style="display:none"><canvas class="ovl ovl-img" id="ovl-canvas" style="display:none"></canvas>
 <img class="ovl ovl-avatar" id="ovl-avatar" data-asset="character" alt="" style="display:none">
@@ -947,6 +962,7 @@ background:radial-gradient(circle,#fff,#e879f9 60%,transparent 72%);animation:sp
 </main>
 
 <input type="file" id="file-media" class="vh" accept="video/*,image/*,audio/*,.mkv,.mov,.m4v,.3gp,.avi,.webm,.mp3,.m4a,.wav,.ogg,.heic,.heif" multiple aria-label="Elegir videos o fotos de la galería">
+<input type="file" id="file-camera" class="vh" accept="video/*" capture="environment" aria-label="Grabar un video con la cámara">
 <input type="file" id="file-png" class="vh" accept="image/png,image/*" aria-label="Elegir imagen PNG">
 <input type="file" id="file-audio" class="vh" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" aria-label="Elegir música">
 <input type="file" id="file-videomusic" class="vh" accept="video/*" aria-label="Elegir video para usar su audio como música">
@@ -1021,6 +1037,17 @@ box-shadow:0 14px 32px rgba(13,148,136,.45)!important}
 @keyframes fxFall{0%{transform:translateY(-40px);opacity:0}30%{opacity:1}100%{transform:translateY(62px);opacity:0}}
 </style>
 
+
+<div id="perm-sheet" role="dialog" aria-modal="true" aria-label="Permisos de CAVO EDIT">
+<div class="perm-card">
+<div class="exp-grab"></div>
+<div class="perm-hero"><img data-asset="icon" alt="">
+<div><h2>Bienvenido a CAVO EDIT</h2><p>Para editar como una app de verdad, tu teléfono puede darte estos permisos. Pídelos uno por uno, solo los que quieras.</p></div></div>
+<div class="permrows" id="perm-rows-welcome"></div>
+<p class="perm-foot">Tus videos, fotos y proyectos se quedan en tu teléfono. Nada se sube sin que tú lo compartas.</p>
+<button class="exp-main" id="perm-done">Listo, a editar</button>
+<button class="perm-later" id="perm-later">Ahora no</button>
+</div></div>
 <div id="export-sheet" role="dialog" aria-modal="true" aria-label="Exportar video">
 <div class="exp-card">
 <div class="exp-grab"></div>
@@ -1030,6 +1057,7 @@ box-shadow:0 14px 32px rgba(13,148,136,.45)!important}
 <button class="exp-x" id="exp-close" aria-label="Cerrar">✕</button>
 </div>
 <p class="exp-note" id="exp-note"></p>
+<p class="exp-wake" id="exp-wake" role="status"></p>
 <div class="exp-lbl">Calidad</div>
 <div id="exp-quality">
 <button class="optbtn" data-q="480">480p<small></small></button>
@@ -1455,6 +1483,141 @@ white-space:nowrap}
 #scr-editor.panel-open .stagewrap{filter:brightness(.94)}
 @media (prefers-reduced-motion:reduce){.stageflash.show,#scr-editor .play.ended,
 .save-state.saving::before{animation:none}}
+</style>
+
+<style>
+/* ===== Últimos toques: pulido final + permisos (capa de cierre) =====
+   No cambia filas del layout ni el alto reservado de la barra inferior. */
+:root{--mut2:#93b4cc;--r-card:22px;--r-btn:16px}
+button,label.bigbtn,label.ghostbtn,label.picker-choose,label.picker-cam{
+  transition:transform .12s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,opacity .18s ease}
+label.bigbtn:active,label.ghostbtn:active,label.picker-cam:active{transform:scale(.975)}
+button:disabled{opacity:.45}
+button:focus-visible,label:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--cyan);outline-offset:2px}
+::placeholder{color:rgba(169,198,221,.72)}
+.panel input[type=text],.panel textarea,.panel select,.searchbox input,.modal-box input,.numin{font-size:16px}
+.panel label{color:#c3d9ec}
+.panel h5.sec{display:flex;align-items:center;gap:9px}
+.panel h5.sec::before{content:"";width:4px;height:17px;border-radius:3px;flex:none;
+  background:linear-gradient(180deg,var(--cyan),var(--pink))}
+#panels .panel{scrollbar-width:thin;scrollbar-color:rgba(56,189,248,.45) transparent}
+#panels .panel::-webkit-scrollbar{width:5px}
+#panels .panel::-webkit-scrollbar-thumb{background:rgba(56,189,248,.4);border-radius:99px}
+/* Tamaños de toque cómodos */
+.proj-actions button{height:44px;border-radius:13px}
+.proj-actions{padding:6px 12px 14px}
+.switch{width:68px;height:44px}
+.switch::after{top:4px;left:4px;width:34px;height:34px}
+.switch[aria-checked="true"]::after{left:28px}
+.exp-x{width:44px;height:44px;border-radius:14px;font-size:16px}
+.chip{min-height:42px}
+.catbtn{min-height:42px;padding:10px 16px}
+.listenbtn,.addbtn{min-height:42px}
+.sfxrow button{min-height:40px;padding:9px 12px;border-radius:11px}
+.swatchbtn{width:42px;height:42px;border-radius:12px}
+.sfxitem .nm{overflow-wrap:anywhere}
+.stickbtn span{font-size:11px}
+.clipcard .cname{font-size:11.5px;padding:7px 9px}
+#scr-editor .tool{font-size:11.5px;border-radius:15px}
+#scr-editor .tool.sel{background:linear-gradient(165deg,rgba(6,182,212,.34),rgba(37,99,235,.30));
+  box-shadow:inset 0 0 0 1px rgba(34,211,238,.65),0 8px 20px rgba(6,182,212,.28)}
+#scr-editor .tool.sel .ic{color:var(--cyan)}
+/* Transporte: que quepa completo en pantallas de 360px sin recortar botones */
+#scr-editor .transport .iconbtn{width:40px;height:44px;flex:none}
+#scr-editor .tl-zoom button{width:38px;height:40px}
+@media (max-width:430px){
+  #scr-editor .transport{gap:3px;padding:2px 6px}
+  #scr-editor .transport .iconbtn{width:37px}
+  #scr-editor .tl-zoom{gap:4px}
+  #scr-editor .tl-zoom button{width:35px}
+  .timeread{font-size:11.5px;padding:5px 7px}}
+@media (max-width:392px){#btn-marker{display:none}}
+/* Sliders más fáciles de agarrar */
+.panel input[type=range]{height:36px;accent-color:var(--cyan)}
+.panel input[type=range]::-webkit-slider-thumb{width:27px;height:27px}
+.panel input[type=range]::-moz-range-thumb{width:27px;height:27px}
+/* Seleccionado que se nota: insignia de check en tarjetas */
+.fxcard,.filtercard,.transcard,.titlecard,.stylecard,.bgcard,.fmtcell{position:relative}
+.fxcard.sel::after,.filtercard.sel::after,.transcard.sel::after,.titlecard.sel::after,
+.stylecard.sel::after,.bgcard.sel::after,.fmtcell.sel::after{
+  content:"✓";position:absolute;top:7px;right:7px;z-index:3;width:24px;height:24px;
+  display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:900;color:#fff;
+  background:linear-gradient(145deg,#06b6d4,#2563eb 55%,#d946ef);
+  box-shadow:0 5px 14px rgba(2,4,20,.55),0 0 0 2px rgba(255,255,255,.85);
+  animation:selPop .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes selPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.fmtcell.sel{border-color:var(--cyan);
+  background:linear-gradient(165deg,rgba(6,182,212,.34),rgba(37,99,235,.28));
+  box-shadow:0 0 0 1px var(--cyan),0 10px 22px rgba(6,182,212,.3)}
+.fmtcell.sel span{color:#cffafe}
+/* Estados vacíos bonitos y útiles */
+.emptynote{border:1.5px dashed rgba(56,189,248,.4);border-radius:16px;
+  background:rgba(6,182,212,.07);padding:15px 16px;margin-top:12px;
+  color:var(--mut);font-size:14px;line-height:1.55;text-align:center}
+.emptynote b{color:var(--txt)}
+.empty .empty-cta{margin-top:18px;position:relative}
+.stage .ph .ph-sub{color:var(--mut2);font-size:13px}
+/* Toast por encima de modal y exportación; modal con entrada suave */
+.toast{z-index:140}
+.modal{z-index:130}
+.modal.on .modal-box{animation:modalIn .26s cubic-bezier(.2,1.25,.35,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+#modal-ok.danger{background:linear-gradient(135deg,#e11d48,#be123c);
+  box-shadow:0 10px 24px rgba(225,29,72,.45)}
+/* Inicio y ajustes: coherencia */
+.newproj .txt{max-width:64%}
+@media (max-width:380px){.newproj .char{height:118px}.newproj h2{font-size:22px}
+  .brand h1{font-size:26px}.rowhead h2{font-size:21px}}
+.setcard{border-radius:var(--r-card)}
+.audiocard{border-radius:20px}
+.picker-cam{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.picker-cam .ic{width:21px;height:21px;color:var(--cyan)}
+/* Exportación */
+#exp-quality .optbtn{min-height:64px}
+.exp-wake{margin:8px 2px 0;color:#a5f3fc;font-size:13px;line-height:1.5;min-height:0}
+.exp-wake:empty{display:none}
+/* ===== Permisos: hoja de bienvenida y filas de estado ===== */
+#perm-sheet{position:fixed;inset:0;z-index:110;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(3,4,18,.7);backdrop-filter:blur(6px)}
+#perm-sheet.on{display:flex}
+.perm-card{width:min(560px,100%);max-height:94dvh;overflow-y:auto;border-radius:28px 28px 0 0;
+  background:linear-gradient(170deg,#0a2a44,#04101f 62%);border:1px solid rgba(56,189,248,.4);
+  border-bottom:0;box-shadow:0 -18px 60px rgba(0,5,16,.7);
+  padding:14px 18px calc(18px + env(safe-area-inset-bottom));
+  animation:expUp .32s cubic-bezier(.2,1.15,.3,1)}
+.perm-hero{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
+.perm-hero img{width:58px;height:58px;border-radius:17px;object-fit:cover;flex:none;
+  box-shadow:0 0 0 1px rgba(56,189,248,.5),0 10px 26px rgba(6,182,212,.4)}
+.perm-hero h2{margin:0;font-size:21px;font-weight:900;letter-spacing:.2px}
+.perm-hero p{margin:4px 0 0;color:var(--mut);font-size:13.5px;line-height:1.5}
+.permrows{margin-top:12px;display:grid;gap:10px}
+.permrow{display:flex;gap:12px;align-items:center;border:1px solid var(--line);
+  background:rgba(4,22,38,.6);border-radius:18px;padding:13px 14px}
+.permrow .pic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;
+  color:#fff;background:linear-gradient(145deg,rgba(6,182,212,.85),rgba(37,99,235,.85) 55%,rgba(217,70,239,.8));
+  box-shadow:0 8px 20px rgba(6,182,212,.35)}
+.permrow .pic .ic{width:22px;height:22px}
+.permrow .ptxt{flex:1;min-width:0}
+.permrow h4{margin:0;font-size:15.5px;font-weight:850;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.permrow p{margin:3px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
+.permstate{font-size:11px;font-weight:850;letter-spacing:.4px;border-radius:999px;padding:3px 9px;
+  background:rgba(147,180,204,.16);color:#bcd7ea;border:1px solid rgba(147,180,204,.35)}
+.permstate.ok{background:rgba(52,211,153,.16);color:#6ee7b7;border-color:rgba(52,211,153,.5)}
+.permstate.no{background:rgba(244,63,94,.15);color:#fda4af;border-color:rgba(244,63,94,.5)}
+.permbtn{flex:none;min-height:44px;border-radius:13px;padding:10px 15px;font-weight:850;font-size:14px;
+  color:#fff;background:var(--grad);box-shadow:0 8px 20px rgba(6,182,212,.35)}
+.permbtn.ghost{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);
+  color:#cffafe;box-shadow:none}
+.perm-foot{color:var(--mut2);font-size:12.5px;line-height:1.55;text-align:center;margin:14px 6px 2px}
+.perm-later{width:100%;margin-top:9px;padding:13px;border-radius:15px;font-weight:800;
+  color:var(--mut);border:1px solid rgba(56,189,248,.28);background:rgba(4,22,38,.5)}
+#perm-card .ghostbtn{margin-top:13px}
+#install-btn{margin-top:13px}
+@media (prefers-reduced-motion:reduce){
+  .fxcard.sel::after,.filtercard.sel::after,.transcard.sel::after,.titlecard.sel::after,
+  .stylecard.sel::after,.bgcard.sel::after,.fmtcell.sel::after,
+  .modal.on .modal-box,.perm-card{animation:none}}
 </style>
 
 <script>
@@ -1898,7 +2061,7 @@ $("picker-heading").textContent=anim?"Elige tu PNG":
 (mode==="append"?"Agrega más clips":"Elige de tu galería");
 $("picker-sub").textContent=anim?
 "Elige una imagen PNG y se crea con movimiento suave.":
-"Toca el botón y el teléfono te pedirá permiso para ver tus videos y fotos. Puedes elegir varios a la vez.";
+"Toca el botón y el teléfono te muestra tus videos y fotos. Solo se usa lo que elijas, y puedes elegir varios a la vez.";
 $("picker-choose").setAttribute("for",anim?"file-png":"file-media");
 $("picker-choose-txt").textContent=anim?"Elegir imagen":"Elegir de la galería";
 $("picker-tabs").style.display=anim?"none":"flex";
@@ -1943,7 +2106,9 @@ function paintProjects(){var box=$("projects");box.innerHTML="";
 requestAnimationFrame(function(){hydrateAssets(box)});
 $("proj-count").textContent=projects.length?String(projects.length):"";
 if(!projects.length){box.innerHTML='<div class="card empty"><img data-asset="character" alt="Personaje de ARZEO" loading="lazy">'+
-"<p>Todavía no tienes proyectos.<br>Toca <b>Nuevo proyecto</b> y crea el primero.</p></div>";return}
+"<p>Todavía no tienes proyectos.<br>Crea el primero con tus videos y fotos.</p>"+
+'<button class="bigbtn empty-cta" id="empty-new">Crear mi primer proyecto</button></div>';
+var en=$("empty-new");if(en)en.addEventListener("click",function(){openPicker("new")});return}
 projects.forEach(function(p){
 var card=document.createElement("div");card.className="proj";
 var open=document.createElement("button");open.className="proj-open";
@@ -1975,7 +2140,7 @@ $("modal-title").textContent=title;$("modal-body").textContent=body||"";
 var inp=$("modal-input");
 if(inputVal===null)inp.style.display="none";
 else{inp.style.display="";inp.value=inputVal}
-$("modal-ok").textContent=okText;modalCb=cb;$("modal").classList.add("on");
+$("modal-ok").textContent=okText;$("modal-ok").classList.toggle("danger",/borrar|eliminar|quitar/i.test(okText||""));modalCb=cb;$("modal").classList.add("on");
 if(inputVal!==null)setTimeout(function(){inp.focus();inp.select()},60)}
 function closeModal(){$("modal").classList.remove("on");modalCb=null}
 $("modal-cancel").addEventListener("click",closeModal);
@@ -2435,7 +2600,7 @@ state.selBlock={kind:"text",u:t.id};
 commit(true);applyOverlays();renderClips();syncPanels();previewTextAnim();return t}
 function cueRowsHTML(){var p=current();if(!p)return "";
 var cues=(p.settings.subtitle.cues||[]).slice().sort(function(a,b){return a.at-b.at});
-if(!cues.length)return '<p class="mut" style="margin-top:12px">Todavía no hay subtítulos por tiempo. Dicta con «Subtítulos automáticos» o escribe uno y agrégalo en la aguja.</p>';
+if(!cues.length)return '<p class="emptynote">Todavía no hay subtítulos por tiempo.<br>Dicta con <b>Subtítulos automáticos</b> o escribe uno y agrégalo en la aguja.</p>';
 return '<label>Subtítulos en tu proyecto</label>'+cues.map(function(c,i){
 return '<div class="sfxrow"><b>'+fmtT(c.at)+'</b><span></span>'+
 '<button data-cuedel="'+i+'" aria-label="Quitar subtítulo">Quitar</button></div>'}).join("")}
@@ -3452,7 +3617,8 @@ SOUNDS.map(function(it){return '<div class="sfxitem" data-v="'+it[0]+'" data-cat
 '<span class="nm">'+it[1]+'<span class="ct">'+it[2]+"</span></span>"+
 '<button class="listenbtn" data-listen="'+it[0]+'"><svg class="ic"><use href="#i-play"/></svg>Escuchar</button>'+
 '<button class="addbtn" data-add="'+it[0]+'"><svg class="ic"><use href="#i-plus"/></svg>Agregar</button></div>'}).join("")+
-'</div><button class="ghostbtn" id="sfx-clear" style="margin-top:14px">Quitar todos los efectos del proyecto</button>'+
+'</div><p class="emptynote" id="sound-empty" style="display:none">Ningún sonido coincide con eso.<br>Prueba con otra palabra o toca <b>Todos</b>.</p>'+
+'<button class="ghostbtn" id="sfx-clear" style="margin-top:14px">Quitar todos los efectos del proyecto</button>'+
 '<div class="sfxlist" id="sfx-list"></div></div>'+
 
 '<div class="card panel" id="panel-texto"><h4>Editar</h4>'+
@@ -3813,7 +3979,7 @@ box.innerHTML=items.length?items.map(function(m,i){
 return '<div class="sfxrow"><b>'+fmtT(m.at)+'</b><span>Marcador '+(i+1)+'</span>'+
 '<button data-markergo="'+i+'">Ir</button>'+
 '<button data-markerdel="'+i+'" aria-label="Quitar marcador">Quitar</button></div>'}).join("")
-:'<p class="mut" style="margin-top:10px">Todavía no hay marcadores. Mueve la aguja y toca el rombo de arriba o este botón.</p>'}
+:'<p class="emptynote">Todavía no hay marcadores.<br>Mueve la aguja y toca el rombo de arriba o el botón de aquí.</p>'}
 function addMarker(){var p=current();if(!p){toast("Primero crea un proyecto");return}
 var at=Math.round(curTime()*10)/10;
 p.settings.markers=(p.settings.markers||[]).concat([{at:at}]);
@@ -3934,7 +4100,7 @@ sfxBox.innerHTML=items.length?'<label>En tu proyecto</label>'+items.map(function
 var nm=x.id;SOUNDS.forEach(function(it){if(it[0]===(SOUND_OLD[x.id]||x.id))nm=it[1]});
 return '<div class="sfxrow"><b>'+fmtT(x.at)+'</b><span>'+nm+
 '</span><button data-sfxdel="'+i+'" aria-label="Quitar '+nm+'">Quitar</button></div>'}).join("")
-:'<p class="mut" style="margin-top:14px">Todavía no agregaste efectos. Toca uno y quedará en el punto de la aguja.</p>'}
+:'<p class="emptynote">Todavía no agregaste efectos.<br>Toca uno y quedará en el punto de la aguja.</p>'}
 var fx=s.voiceFx||{voice:"original",tone:0,intensity:100,live:false};
 document.querySelectorAll("#voice-grid .voicebtn").forEach(function(b){
 b.classList.toggle("sel",b.dataset.voice===fx.voice)});
@@ -3977,7 +4143,7 @@ if(_tl){_tl.innerHTML=(s.texts||[]).length?
 '<label>Textos en tu proyecto</label>'+s.texts.map(function(t,i){
 return '<div class="sfxrow"><b>'+fmtT(t.start||0)+'</b><span></span>'+
 '<button data-txtsel="'+i+'">'+(i===state.textIdx?"Elegido":"Elegir")+'</button></div>'}).join("")
-:'<p class="mut">Todavía no hay textos. Toca «Agregar texto» o elige un estilo de texto de abajo.</p>';
+:'<p class="emptynote">Todavía no hay textos.<br>Toca <b>Agregar texto</b> o elige un estilo de abajo.</p>';
 _tl.querySelectorAll(".sfxrow span").forEach(function(sp,i){
 var t=s.texts[i];sp.textContent=t?(t.text.split("\n").filter(Boolean).join(" · ")||"Texto"):""})}
 paintCueLists();
@@ -4006,7 +4172,7 @@ if(fxBox){var fxItems=(s.fxList||[]).slice().sort(function(a,b){return a.at-b.at
 fxBox.innerHTML=fxItems.length?'<label>En tu proyecto</label>'+fxItems.map(function(x,i){
 return '<div class="sfxrow"><b>'+fmtT(x.at)+'</b><span>'+fxName(x.id)+
 '</span><button data-fxdel="'+i+'" aria-label="Quitar '+fxName(x.id)+'">Quitar</button></div>'}).join("")
-:'<p class="mut" style="margin-top:14px">Todavía no agregaste efectos. Mueve la aguja al punto exacto y toca uno.</p>'}
+:'<p class="emptynote">Todavía no agregaste efectos.<br>Mueve la aguja al punto exacto y toca uno.</p>'}
 $("avatar-toggle").textContent=s.avatar.on?"Ocultar avatar":"Mostrar avatar";
 $("avatar-size").value=s.avatar.size;$("avatar-x").value=s.avatar.x;
 $("avatar-y").value=s.avatar.y;
@@ -4369,6 +4535,8 @@ document.querySelectorAll("#sound-list .sfxitem").forEach(function(row){
 var show=(sfxCat==="Todos"||row.dataset.cat===sfxCat)&&
 (!q||row.textContent.toLowerCase().indexOf(q)>=0);
 row.style.display=show?"":"none";if(show)n++});
+var ne=$("sound-empty");
+if(ne)ne.style.display=n?"none":"";
 return n}
 document.querySelectorAll("#sfx-cats .catbtn").forEach(function(b){
 b.addEventListener("click",function(){sfxCat=b.dataset.cat;
@@ -4881,8 +5049,8 @@ var p=current();if(!p){toast("Primero crea un proyecto");return}
 if(voiceRec&&voiceRec.state==="recording"){voiceRec.stop();return}
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
 typeof MediaRecorder==="undefined"){
-setVoiceStatus("Este visor no permite grabar con el micrófono. En la aplicación instalable (APK) CAVO EDIT pedirá permiso de micrófono.");
-toast("Micrófono no disponible en este visor");return}
+setVoiceStatus("Este visor no permite usar el micrófono. Abre CAVO EDIT en Chrome y toca grabar otra vez: el teléfono te pedirá permiso.");
+toast("Micrófono no disponible aquí: prueba en Chrome");return}
 navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
 voiceStream=stream;voiceChunks=[];
 try{voiceRec=new MediaRecorder(stream)}catch(e){
@@ -4904,7 +5072,7 @@ if(curVoiceFx().live)startLive(stream);
 setRecLabel('<span class="rec-dot"></span>Grabando… toca para parar');
 setVoiceStatus("Grabando tu voz… toca el botón otra vez para parar.");
 }).catch(function(){
-setVoiceStatus("No diste permiso de micrófono o este visor lo bloquea. En la APK se pedirá el permiso directamente.");
+setVoiceStatus("Sin permiso de micrófono no se puede grabar tu voz. Actívalo en Chrome: menú ⋮, Ajustes, Configuración de sitios, Micrófono, y permite este sitio. Luego vuelve y toca grabar.");
 toast("Sin permiso de micrófono")})}
 $("voice-rec").addEventListener("click",toggleVoiceRec);
 $("voice-rec2").addEventListener("click",toggleVoiceRec);
@@ -4964,6 +5132,12 @@ var audio=all.filter(function(f){return fileKind(f)==="audio"})[0]||null;
 toast("Se importó "+all.length+(all.length===1?" archivo":" archivos"));
 if(state.pendingMode==="append")appendClips(media,false,audio);
 else createProject(media,false,audio)});
+$("file-camera").addEventListener("change",function(e){
+var files=e.target.files;e.target.value="";
+if(!files||!files.length)return;
+if(state.pendingMode==="append")appendClips(files,false);
+else createProject(files,false)});
+$("picker-camera").addEventListener("click",function(){toast("Abriendo tu cámara…")});
 $("file-png").addEventListener("change",function(e){
 var files=e.target.files;e.target.value="";
 if(state.pendingMode==="append-anim")appendClips(files,true);
@@ -4974,6 +5148,204 @@ function paintChip(){sw.setAttribute("aria-checked",state.chip?"true":"false")}
 sw.addEventListener("click",function(){
 state.chip=!state.chip;store.set("chip",state.chip);paintChip();
 toast(state.chip?"Chip de video activado":"Chip de video apagado")});
+
+
+
+/* ===== Permisos del teléfono + instalar (web app honesta) =====
+   Cada permiso se pide solo al tocar su botón. En web la galería no da
+   acceso permanente: el selector del teléfono entrega solo lo elegido.
+   El micrófono y las notificaciones sí son permisos reales de Chrome. */
+var PERM_DEFS=[
+ {id:"galeria",icon:"i-folder",name:"Galería y archivos",query:null,
+  desc:"Al elegir, el teléfono te muestra tus videos y fotos y solo se usa lo que toques. No queda acceso permanente.",
+  btn:"Elegir"},
+ {id:"camara",icon:"i-camera",name:"Cámara",query:"camera",
+  desc:"Graba un video nuevo sin salir de CAVO EDIT. El teléfono abre su cámara y el video entra a tu proyecto.",
+  btn:"Grabar"},
+ {id:"microfono",icon:"i-mic",name:"Micrófono",query:"microphone",
+  desc:"Para grabar tu voz con modulador y dictar los subtítulos automáticos.",
+  btn:"Permitir"},
+ {id:"notificaciones",icon:"i-bell",name:"Notificaciones",query:"notifications",
+  desc:"Te aviso cuando tu video termine de exportar. Nada más, sin spam.",
+  btn:"Activar"},
+ {id:"almacenamiento",icon:"i-save",name:"Cuidar tus proyectos",query:"persistent-storage",
+  desc:"Pide al teléfono que no borre tus proyectos guardados al limpiar espacio.",
+  btn:"Cuidar"}];
+var permStates={};
+function permLabel(st){
+  return {granted:"Concedido",denied:"Denegado",prompt:"Sin pedir",
+    selector:"Al elegir",unavailable:"No disponible",unknown:"Sin confirmar"}[st]||"Sin pedir"}
+function permStateClass(st){return st==="granted"?"ok":(st==="denied"?"no":"")}
+function permBtnText(def,st){
+  if(def.id==="galeria"||def.id==="camara")return def.btn;
+  if(st==="granted")return def.id==="almacenamiento"?"Protegido":"Listo";
+  if(st==="denied")return "Cómo activarlo";
+  if(st==="unavailable")return "No disponible";
+  return def.btn}
+function permRowHTML(def){
+  return '<div class="permrow" data-perm="'+def.id+'">'+
+  '<span class="pic"><svg class="ic"><use href="#'+def.icon+'"/></svg></span>'+
+  '<div class="ptxt"><h4>'+def.name+' <span class="permstate" data-perm-state>…</span></h4>'+
+  '<p>'+def.desc+'</p></div>'+
+  '<button class="permbtn" data-perm-btn="'+def.id+'">'+def.btn+'</button></div>'}
+function buildPermRows(){
+  ["perm-rows-welcome","perm-rows-settings"].forEach(function(cid){
+    var box=$(cid);if(!box||box.children.length)return;
+    box.innerHTML=PERM_DEFS.map(permRowHTML).join("");
+    box.querySelectorAll("[data-perm-btn]").forEach(function(b){
+      b.addEventListener("click",function(){permAction(b.dataset.permBtn)})})});
+}
+function paintPermRows(){
+  PERM_DEFS.forEach(function(def){
+    var st=permStates[def.id]||"prompt";
+    document.querySelectorAll('[data-perm="'+def.id+'"]').forEach(function(row){
+      var badge=row.querySelector("[data-perm-state]"),btn=row.querySelector("[data-perm-btn]");
+      if(badge){badge.textContent=permLabel(st);
+        badge.className="permstate "+permStateClass(st)}
+      if(btn){btn.textContent=permBtnText(def,st);
+        var done=(st==="granted"&&def.id!=="galeria"&&def.id!=="camara");
+        btn.disabled=done||st==="unavailable";
+        btn.classList.toggle("ghost",done||st==="denied"||st==="unavailable")}})});
+}
+function permQuery(def){
+  if(def.id==="galeria")return Promise.resolve("selector");
+  if(def.id==="notificaciones"){
+    if(typeof Notification==="undefined")return Promise.resolve("unavailable");
+    return Promise.resolve(Notification.permission==="default"?"prompt":Notification.permission)}
+  if(def.id==="almacenamiento"){
+    if(!navigator.storage||!navigator.storage.persisted)return Promise.resolve("unavailable");
+    return navigator.storage.persisted().then(function(v){return v?"granted":"prompt"},
+      function(){return "unknown"})}
+  if(def.id==="microfono"&&(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia))
+    return Promise.resolve("unavailable");
+  if(!navigator.permissions||!navigator.permissions.query||!def.query)
+    return Promise.resolve(def.id==="camara"?"selector":"unknown");
+  return navigator.permissions.query({name:def.query}).then(function(r){
+    r.onchange=function(){refreshPermUI()};
+    return r.state},function(){return def.id==="camara"?"selector":"unknown"});
+}
+function refreshPermUI(){
+  buildPermRows();
+  return Promise.all(PERM_DEFS.map(function(def){
+    return permQuery(def).then(function(st){permStates[def.id]=st})}))
+    .then(paintPermRows)}
+function permDeniedHelp(name){
+  openModal("Activar "+name,
+    "En Chrome toca el menú ⋮, entra a Ajustes y luego a Configuración de sitios. "+
+    "Busca "+name+" y permite este sitio. Después vuelve a CAVO EDIT y toca el botón otra vez.",
+    null,"Entendido",function(){})}
+function closePermSheet(){$("perm-sheet").classList.remove("on")}
+function openPermSheet(){refreshPermUI();$("perm-sheet").classList.add("on")}
+function permAction(id){
+  var st=permStates[id];
+  if(id==="galeria"){
+    closePermSheet();
+    openPicker($("scr-editor").classList.contains("on")?"append":"new");return}
+  if(id==="camara"){
+    closePermSheet();
+    state.pendingMode=$("scr-editor").classList.contains("on")?"append":"new";
+    toast("Abriendo tu cámara…");
+    $("file-camera").click();return}
+  if(st==="denied"){
+    permDeniedHelp(id==="microfono"?"el micrófono":"las notificaciones");return}
+  if(id==="microfono"){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      toast("Micrófono no disponible aquí: prueba en Chrome");return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      stream.getTracks().forEach(function(t){t.stop()});
+      permStates.microfono="granted";paintPermRows();
+      toast("Micrófono permitido. Ya puedes grabar tu voz.");
+    }).catch(function(err){
+      if(err&&(err.name==="NotFoundError"||err.name==="OverconstrainedError")){
+        permStates.microfono="unavailable";paintPermRows();
+        toast("No se encontró micrófono en este teléfono");return}
+      permStates.microfono="denied";paintPermRows();
+      permDeniedHelp("el micrófono")});
+    return}
+  if(id==="notificaciones"){
+    if(typeof Notification==="undefined"){
+      toast("Notificaciones no disponibles aquí");return}
+    var doneOnce=false;
+    var done=function(res){if(doneOnce)return;doneOnce=true;
+      permStates.notificaciones=res==="default"?"prompt":res;paintPermRows();
+      if(res==="granted"){store.set("notify_optin",true);
+        toast("Listo: te aviso cuando termine de exportar")}
+      else if(res==="denied")permDeniedHelp("las notificaciones")};
+    try{
+      var pr=Notification.requestPermission(done);
+      if(pr&&pr.then)pr.then(done);
+    }catch(e){done(Notification.permission)}
+    return}
+  if(id==="almacenamiento"){
+    if(!navigator.storage||!navigator.storage.persist){
+      toast("Este navegador no deja cuidar el almacenamiento");return}
+    navigator.storage.persist().then(function(ok){
+      permStates.almacenamiento=ok?"granted":"prompt";paintPermRows();
+      toast(ok?"Proyectos cuidados: el teléfono no debería borrarlos al limpiar espacio"
+              :"El teléfono no lo aseguró todavía. Tus proyectos siguen guardados igual.");
+    }).catch(function(){toast("No se pudo pedir. Tus proyectos siguen guardados igual.")});
+    return}
+}
+function cavoNotifyExport(name){
+  try{
+    if(!store.get("notify_optin",false))return;
+    if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
+    new Notification("Tu video está listo",{
+      body:"«"+(name||"Tu proyecto")+"» se exportó en CAVO EDIT. Descárgalo o compártelo.",
+      icon:ASSETS.icon,tag:"cavo-export"});
+  }catch(e){}
+}
+window.cavoNotifyExport=cavoNotifyExport;
+/* Instalar / agregar a pantalla de inicio */
+var installPrompt=null;
+function isStandalone(){
+  try{return window.matchMedia("(display-mode: standalone)").matches||
+    window.navigator.standalone===true}catch(e){return false}}
+function paintInstall(){
+  var btn=$("install-btn"),note=$("install-note");if(!btn)return;
+  if(isStandalone()){
+    btn.textContent="Ya está en tu pantalla de inicio";btn.disabled=true;
+    if(note)note.textContent="CAVO EDIT ya se abre como app desde tu pantalla de inicio, a pantalla completa.";
+  }else if(installPrompt){
+    btn.disabled=false;btn.textContent="Instalar CAVO EDIT";
+    if(note)note.textContent="Chrome ya deja instalarla: toca el botón y quedará en tu pantalla de inicio como una app.";
+  }else{
+    btn.disabled=false;btn.textContent="Instalar / Agregar a pantalla de inicio";
+    if(note)note.textContent="Pon CAVO EDIT en tu pantalla de inicio y ábrela como una app, a pantalla completa.";
+  }}
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();installPrompt=e;paintInstall()});
+window.addEventListener("appinstalled",function(){
+  installPrompt=null;paintInstall();toast("CAVO EDIT quedó en tu pantalla de inicio")});
+(function initPerms(){
+  buildPermRows();refreshPermUI();paintInstall();
+  var done=$("perm-done"),later=$("perm-later"),guide=$("perm-guide-btn"),inst=$("install-btn");
+  function finishWelcome(){store.set("perm_welcome",true);closePermSheet()}
+  if(done)done.addEventListener("click",finishWelcome);
+  if(later)later.addEventListener("click",finishWelcome);
+  $("perm-sheet").addEventListener("click",function(e){
+    if(e.target===this)finishWelcome()});
+  if(guide)guide.addEventListener("click",openPermSheet);
+  $("btn-settings").addEventListener("click",function(){refreshPermUI();paintInstall()});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)refreshPermUI()});
+  if(inst)inst.addEventListener("click",function(){
+    if(installPrompt){
+      var p=installPrompt;installPrompt=null;
+      p.prompt();
+      if(p.userChoice)p.userChoice.then(function(r){
+        if(r&&r.outcome==="accepted")toast("Instalando CAVO EDIT…");
+        paintInstall()});
+      return}
+    openModal("Agregar a pantalla de inicio",
+      "1. En Chrome toca el menú ⋮ de arriba a la derecha. "+
+      "2. Toca «Instalar aplicación» o «Agregar a pantalla de inicio» y confirma. "+
+      "CAVO EDIT quedará con su icono, como una app.",
+      null,"Entendido",function(){})});
+  if(!store.get("perm_welcome",false)){
+    setTimeout(function(){
+      if($("scr-home").classList.contains("on"))openPermSheet()},1750)}
+})();
 
 
 /* Arrastrar capas en la vista previa con guías de centro */
@@ -5210,6 +5582,10 @@ function openExport(){
   expEl("exp-cancel").style.display="none";
   expEl("exp-start").style.display="";
   expSetStatus("",0);
+  var ew0=expEl("exp-wake");
+  if(ew0)ew0.textContent=navigator.wakeLock?
+    "Al exportar, CAVO EDIT mantendrá tu pantalla encendida.":
+    "Deja tu pantalla encendida mientras exporta.";
   paintExpQuality();
   expEl("export-sheet").classList.add("on");
 }
@@ -5352,6 +5728,10 @@ async function startExport(){
   try{
     if(navigator.wakeLock&&navigator.wakeLock.request)
       job.wake=await navigator.wakeLock.request("screen").catch(function(){return null});
+    var ew=expEl("exp-wake");
+    if(ew)ew.textContent=job.wake?
+      "Pantalla encendida activada: no se apagará mientras exporta.":
+      "No se pudo mantener la pantalla encendida: déjala encendida tú hasta que termine.";
     var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
     var ctx=canvas.getContext("2d");
     if(!ctx||!canvas.captureStream)throw new Error("canvas");
@@ -6151,6 +6531,7 @@ async function startExport(){
     expSetStatus("¡Listo! Tu video salió en "+pick.ext.toUpperCase()+
       ". Descárgalo o compártelo desde aquí.",100);
     toast("Video exportado en "+pick.ext.toUpperCase());
+    if(window.cavoNotifyExport)cavoNotifyExport(p.name);
   }catch(err){
     if(err&&err.cancelled){
       expSetStatus("Exportación cancelada. Tu proyecto sigue intacto.",0);
@@ -6180,6 +6561,7 @@ function cleanupExport(job){
   (job.audioNodes||[]).forEach(function(n){try{n.disconnect()}catch(e){}});
   (job.urls||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});
   if(job.wake){try{job.wake.release()}catch(e){}job.wake=null}
+  var ew2=expEl("exp-wake");if(ew2)ew2.textContent="";
 }
 function cancelExport(){
   var job=expJob;
