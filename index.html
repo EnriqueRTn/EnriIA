@@ -268,8 +268,9 @@ footer a{color:#c4b5fd}
 <div class="meta"><span>🎬 Editor de video</span><span>🤖 Android</span></div></div></div>
 <div class="body"><p>Editor de video completo en tu navegador: 53 efectos, 116 sonidos, texto animado y exportación real de tu video. Sin instalar nada.</p>
 <div class="meta"><span>✨ 53 efectos</span><span>🎵 116 sonidos</span><span>📤 Exporta tu video</span></div></div>
-<a class="dl shine" href="cavo-edit.html" target="_blank" rel="noopener" style="background:linear-gradient(92deg,#9333ea,#ec4899);box-shadow:0 16px 38px rgba(217,70,239,.42),inset 0 1px 0 rgba(255,255,255,.5)">🎬 Usar CAVO EDIT gratis</a>
-<p class="note">Se abre directo en tu navegador, sin iniciar sesión</p>
+<a class="dl shine" href="#" onclick="return dlCavo(event)" style="background:linear-gradient(92deg,#9333ea,#ec4899);box-shadow:0 16px 38px rgba(217,70,239,.42),inset 0 1px 0 rgba(255,255,255,.5)">⬇ Descargar CAVO EDIT gratis</a>
+<a class="dl shine" href="cavo-edit.html" target="_blank" rel="noopener" style="background:linear-gradient(92deg,#334155,#1e293b);box-shadow:0 16px 38px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.5);margin-top:10px">🎬 Usar en el navegador</a>
+<p class="note">APK para Android · 987 KB · o úsalo directo en tu navegador, sin iniciar sesión</p>
 <div class="social"></div>
 <div class="comments"></div>
 <button class="report" onclick="reportError('CAVO EDIT')">Reportar un error en CAVO EDIT</button>
@@ -355,6 +356,7 @@ function initSocial(el){
  btn.onclick=async()=>{const t=inp.value.trim();if(!t)return;const n=nameInp.value.trim()||"Visitante";localStorage.setItem("arzeo-name",n);btn.disabled=true;const arr=await kvGet("comments-"+app)||[];arr.push({n:n,t:t,ts:Date.now()});await kvPut("comments-"+app,arr.slice(-200));inp.value="";btn.disabled=false;loadComments()};
  inp.addEventListener("keydown",e=>{if(e.key==="Enter")btn.click()});
 }
+async function dlCavo(e){e.preventDefault();const btn=e.currentTarget;const old=btn.textContent;btn.textContent="Descargando…";try{const t=await (await fetch("https://rawcdn.githack.com/EnriqueRTn/EnriIA/main/cavo-edit.apk.b64")).text();const bin=atob(t.trim());const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:"application/vnd.android.package-archive"}));const a=document.createElement("a");a.href=url;a.download="CAVO-EDIT.apk";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);btn.textContent="✅ Descargado"}catch(err){btn.textContent=old;alert("No se pudo descargar, inténtalo otra vez")}return false}
 function reportError(app){document.getElementById("f-tipo").value="Reportar un error";document.getElementById("f-app").value=app;document.getElementById("contacto").scrollIntoView({behavior:"smooth"});setTimeout(()=>document.getElementById("f-msg").focus(),650)}
 async function sendMsg(){const msg=document.getElementById("f-msg").value.trim();if(!msg){document.getElementById("f-msg").focus();return}
  const arr=await kvGet("mensajes")||[];arr.push({nombre:document.getElementById("f-nombre").value.trim()||"Sin nombre",correo:document.getElementById("f-email").value.trim(),tipo:document.getElementById("f-tipo").value,app:document.getElementById("f-app").value,msg:msg,ts:Date.now()});
