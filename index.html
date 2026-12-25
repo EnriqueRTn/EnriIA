@@ -332,7 +332,7 @@ playbtn.onclick=()=>{if(song.paused){song.play();playbtn.textContent="⏸";mbox.
 song.onended=()=>{playbtn.textContent="▶";mbox.classList.remove("playing")};
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function ago(t){const s=(Date.now()-t)/1e3;if(s<60)return"ahora";if(s<3600)return"hace "+Math.floor(s/60)+" min";if(s<86400)return"hace "+Math.floor(s/3600)+" h";return"hace "+Math.floor(s/86400)+" días"}
-async function kvGet(k){try{const r=await fetch(KV+"/"+k,{cache:"no-store"});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+async function kvGet(k){try{const r=await fetch(KV+"/"+k+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 async function kvPut(k,v){try{const r=await fetch(KV+"/"+k,{method:"PUT",body:JSON.stringify(v)});return r.ok}catch(e){return false}}
 async function abGet(k){try{const r=await fetch(AB+"/get/"+NS+"/"+k);if(!r.ok)return 0;return (await r.json()).value||0}catch(e){return 0}}
 async function abHit(k){try{const r=await fetch(AB+"/hit/"+NS+"/"+k);return (await r.json()).value||0}catch(e){return 0}}
