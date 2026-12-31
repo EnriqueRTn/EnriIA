@@ -614,7 +614,7 @@ box-shadow:0 16px 38px rgba(0,0,0,.5)}
 <audio id="audio-voice" preload="auto"></audio>
 
 <input class="hiddenfile" type="file" id="file-media" multiple accept="video/*,image/*,audio/*">
-<input class="hiddenfile" type="file" id="file-png" accept="image/png,image/*">
+<input class="hiddenfile" type="file" id="file-png" accept="image/*">
 <input class="hiddenfile" type="file" id="file-cam" accept="video/*" capture="environment">
 <input class="hiddenfile" type="file" id="file-audio" accept="audio/*">
 <input class="hiddenfile" type="file" id="file-overlay" accept="image/*,video/*">
@@ -1486,6 +1486,45 @@ if(t.indexOf("video/")===0||/\.(mp4|mov|mkv|webm|m4v|3gp|avi)$/.test(n))return "
 if(t.indexOf("image/")===0||/\.(jpg|jpeg|png|webp|gif|heic|heif|bmp)$/.test(n))return "photo";
 if(t.indexOf("audio/")===0||/\.(mp3|m4a|wav|ogg|flac|aac)$/.test(n))return "audio";
 return ""}
+/* Copia los archivos ANTES de limpiar el input: en el WebView de
+   Android input.files es una lista viva y al poner value="" se vacía,
+   por eso la app decía «no elegiste nada» tras elegir de verdad. */
+function takeFiles(input){
+var list=[];
+try{list=Array.prototype.slice.call(input.files||[])}catch(e){}
+try{input.value=""}catch(e){}
+return list}
+function sniffKind(file){
+return new Promise(function(res){
+try{
+if(!file||!file.slice||file.size<12){res("");return}
+var done=false;
+file.slice(0,16).arrayBuffer().then(function(buf){
+if(done)return;done=true;
+var b=new Uint8Array(buf);
+function tag(o,n){var s="";for(var i=0;i<n;i++)s+=String.fromCharCode(b[o+i]||0);return s}
+var k="";
+if(b[0]===0xFF&&b[1]===0xD8)k="photo";
+else if(b[0]===0x89&&tag(1,3)==="PNG")k="photo";
+else if(tag(0,4)==="GIF8")k="photo";
+else if(tag(0,4)==="RIFF"&&tag(8,4)==="WEBP")k="photo";
+else if(tag(0,4)==="RIFF"&&tag(8,4)==="WAVE")k="audio";
+else if(tag(0,4)==="RIFF"&&tag(8,4)==="AVI ")k="video";
+else if(tag(4,4)==="ftyp"){
+var brand=tag(8,4);
+if(/^(M4A|M4B|mp4a)/.test(brand))k="audio";
+else if(/^(heic|heix|hevc|mif1|mif2|heim|heis|avif)/.test(brand))k="photo";
+else k="video"}
+else if(b[0]===0x1A&&b[1]===0x45&&b[2]===0xDF&&b[3]===0xA3)k="video";
+else if(tag(0,4)==="OggS"||tag(0,4)==="fLaC"||tag(0,3)==="ID3"||
+(b[0]===0xFF&&(b[1]&0xE0)===0xE0))k="audio";
+res(k)}).catch(function(){if(!done){done=true;res("")}});
+setTimeout(function(){if(!done){done=true;res("")}},2500);
+}catch(e){res("")}})}
+async function classifyFile(f){
+var k=fileKind(f);
+if(k)return k;
+return await sniffKind(f)}
 function probeMedia(file,kind){
 return new Promise(function(res){
 var url=URL.createObjectURL(file),done=false;
@@ -1502,67 +1541,100 @@ fin(3,cv.toDataURL("image/jpeg",.72))}catch(e){fin(3,"")}};
 img.onerror=function(){fin(3,"")};img.src=url;return}
 var v=document.createElement(kind==="audio"?"audio":"video");
 v.muted=true;v.playsInline=true;v.preload="metadata";
+var durKnown=0;
+v.ondurationchange=function(){
+if(isFinite(v.duration)&&v.duration>0)durKnown=v.duration};
 v.onloadedmetadata=function(){
 var dur=isFinite(v.duration)?v.duration:0;
-if(kind==="audio"){fin(dur,"");return}
-try{v.currentTime=Math.min(.4,Math.max(0,dur-.1))}catch(e){fin(dur,"")}};
+if(dur>0)durKnown=dur;
+if(!durKnown){
+/* webm/mkv a veces dan duración infinita: buscar al final la revela */
+try{v.currentTime=1e7}catch(e){}
+setTimeout(function(){
+if(done)return;
+var d=durKnown||(isFinite(v.duration)?v.duration:0);
+if(kind==="audio"){fin(d,"");return}
+try{v.currentTime=Math.min(.4,Math.max(0,d-.1))}catch(e){fin(d,"")}},1200);
+return}
+if(kind==="audio"){fin(durKnown,"");return}
+try{v.currentTime=Math.min(.4,Math.max(0,durKnown-.1))}catch(e){fin(durKnown,"")}};
 v.onseeked=function(){try{var cv=document.createElement("canvas");
 var sc=Math.min(1,320/Math.max(v.videoWidth,1));
 cv.width=Math.max(2,Math.round(v.videoWidth*sc));
 cv.height=Math.max(2,Math.round(v.videoHeight*sc));
 cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
-fin(v.duration,cv.toDataURL("image/jpeg",.72))}catch(e){fin(v.duration,"")}};
+fin(durKnown||v.duration,cv.toDataURL("image/jpeg",.72))}catch(e){fin(durKnown||v.duration,"")}};
 v.onerror=function(){fin(0,"")};
 v.src=url})}
 async function importFiles(files,mode){
 var list=Array.prototype.slice.call(files||[]);
 if(!list.length){toast("No elegiste nada. Cuando quieras, elige de tu galería.");return}
-var media=[],music=null,skipped=0,tooBig=0;
-list.forEach(function(f){var k=fileKind(f);
-if(!k){skipped++;return}
-if(f.size>MAX_FILE){tooBig++;return}
-if(k==="audio"){if(!music)music=f;else skipped++}
-else media.push({file:f,kind:k})});
-if(!media.length&&!music){
-toast(tooBig?"Ese archivo pesa demasiado para editarlo aquí.":
-"Eso no es un video, foto o música que pueda usar.");return}
 toast("Importando de tu galería…");
-var clips=[];
+var media=[],music=null,skipped=0,tooBig=0;
+for(var j=0;j<list.length;j++){
+var f=list[j];
+if(f.size>MAX_FILE){tooBig++;continue}
+var k=await classifyFile(f);
+if(!k){skipped++;continue}
+if(k==="audio"){if(!music)music=f;else skipped++}
+else media.push({file:f,kind:k})}
+if(!media.length&&!music){
+toast(tooBig?"Ese archivo pesa demasiado para editarlo aquí (más de 200 MB). Elige uno más ligero.":
+"Eso no es un video, foto o música que pueda usar. Elige un video o una foto de tu galería.");
+return}
+var clips=[],saveFail=0;
 for(var i=0;i<media.length;i++){
 var m=media[i],pr=await probeMedia(m.file,m.kind);
+var dur=m.kind==="photo"?3:(pr.duration>0&&isFinite(pr.duration)?pr.duration:5);
 var c=Object.assign(clipDefaults(),{id:uid(),kind:m.kind,
 name:(m.file.name||"Clip").replace(/\.[^.]+$/,"").slice(0,42)||"Clip",
-duration:m.kind==="photo"?3:pr.duration,thumb:pr.thumb,hasMedia:true,
+duration:dur,thumb:pr.thumb,hasMedia:true,
 animated:mode.indexOf("anim")>=0});
-try{await idbPut(c.id,m.file)}catch(e){
-toast("No pude guardar un archivo en el teléfono");continue}
+try{await idbPut(c.id,m.file)}catch(e){saveFail++;continue}
 clips.push(c)}
-var p;
+var musicOk=false;
+async function saveMusic(pid){
+if(!music)return;
+try{await idbPut(pid+":music",music);musicOk=true}catch(e){saveFail++}}
+function addedMsg(){
+var names=clips.map(function(c){return c.name});
+var parts=[];
+if(clips.length===1)parts.push("Se agregó: "+names[0]);
+else if(clips.length>1)parts.push("Se agregaron "+clips.length+" clips: "+
+names.slice(0,3).join(", ")+(names.length>3?"…":""));
+if(musicOk)parts.push("Música: "+(music.name||"tu canción"));
+var msg=parts.join(" · ");
+if(skipped)msg+=" ("+skipped+" no se pudo usar)";
+if(tooBig)msg+=" ("+tooBig+" pesaba demasiado)";
+if(saveFail)msg+=" ("+saveFail+" no se pudo guardar, revisa el espacio del teléfono)";
+return msg}
 if(mode==="append"||mode==="append-anim"){
-p=current();if(!p)return;
+var p=current();
+if(!p){toast("Abre un proyecto primero y luego agrega tus clips.");return}
+await saveMusic(p.id);
+if(!clips.length&&!musicOk){
+toast(saveFail?"No pude guardar eso en el teléfono. Revisa el espacio libre e inténtalo otra vez.":
+"No se agregó nada nuevo.");return}
 p.clips=p.clips.concat(clips);
-if(music){p.settings.musicName=music.name;
-try{await idbPut(p.id+":music",music)}catch(e){}}
+if(musicOk)p.settings.musicName=music.name;
 commit(true);renderAll();loadExtras(p);
-toast("Listo: se agregó al final de tu línea de tiempo");
+toast(addedMsg()+" — al final de tu línea de tiempo");
 show("editor");return}
-p=normalize({id:uid(),name:clips.length?clips[0].name:"Proyecto con música",
+var np=normalize({id:uid(),name:clips.length?clips[0].name:"Proyecto con música",
 fmt:S.fmt,clips:clips.length?clips:[Object.assign(clipDefaults(),
 {id:uid(),kind:"photo",name:"Fondo",duration:3,thumb:"",hasMedia:false,photoDur:3})],
 thumb:clips.length?clips[0].thumb:"",created:Date.now(),updated:Date.now(),
 settings:projDefaults()});
-if(music){p.settings.musicName=music.name;
-try{await idbPut(p.id+":music",music)}catch(e){}}
-projects.unshift(p);persistProjects();
-var parts=[];
-if(clips.length)parts.push(clips.length+(clips.length===1?" clip":" clips"));
-if(music)parts.push("tu música");
-toast("Listo: "+parts.join(" y ")+" en tu proyecto nuevo"+
-(skipped?" ("+skipped+" no se pudo usar)":""));
-openProject(p.id)}
-var PICKER_ACCEPT={todo:"video/*,image/*,audio/*,.mkv,.mov,.m4v,.3gp,.avi,.webm,.mp3,.m4a,.wav,.ogg,.heic,.heif",
-videos:"video/*,.mkv,.mov,.m4v,.3gp,.avi,.webm",fotos:"image/*,.heic,.heif",
-musica:"audio/*,.mp3,.m4a,.wav,.ogg,.flac"};
+await saveMusic(np.id);
+if(musicOk)np.settings.musicName=music.name;
+if(!clips.length&&!musicOk){
+toast("No pude guardar eso en el teléfono. Revisa el espacio libre e inténtalo otra vez.");
+return}
+projects.unshift(np);persistProjects();
+toast(addedMsg()+" — en tu proyecto nuevo");
+openProject(np.id)}
+var PICKER_ACCEPT={todo:"video/*,image/*,audio/*",
+videos:"video/*",fotos:"image/*",musica:"audio/*"};
 function paintPicker(){
 document.querySelectorAll("#picker-tabs button").forEach(function(b){
 b.classList.toggle("sel",b.dataset.tab===S.pickerTab)});
@@ -1602,23 +1674,32 @@ if(!NATIVE)return;
 var st=nativePermState(permId);
 if(st==="granted")return;
 e.preventDefault();
+var targetId=lab.getAttribute("for")||inputId;
+var opened=false;
+function openSel(){
+if(opened)return;opened=true;
+var inp=$(targetId)||$(inputId);
+if(inp)inp.click()}
 ensureNativePerm(permId,function(ok){
 if(!ok)toast("Sin el permiso igual puedes elegir con el selector del teléfono.");
-$(inputId).click()})})}
+openSel()});
+/* Si la respuesta del permiso se pierde, el selector se abre igual */
+setTimeout(function(){
+if(!opened&&!document.hidden)openSel()},30000)})}
 gatePicker("picker-choose","file-media","gallery");
 gatePicker("picker-cam","file-cam","camera");
 $("btn-new").addEventListener("click",function(){openPicker("new")});
 $("btn-import").addEventListener("click",function(){openPicker("new")});
 $("btn-anim").addEventListener("click",function(){openPicker("new-anim")});
 $("file-media").addEventListener("change",function(){
-var files=this.files;this.value="";
-importFiles(files,S.pendingMode)});
+importFiles(takeFiles(this),S.pendingMode)});
 $("file-png").addEventListener("change",function(){
-var files=this.files;this.value="";
-importFiles(files,S.pendingMode.indexOf("append")===0?"append-anim":"new-anim")});
+importFiles(takeFiles(this),S.pendingMode.indexOf("append")===0?"append-anim":"new-anim")});
 $("file-cam").addEventListener("change",function(){
-var files=this.files;this.value="";
-importFiles(files,S.pendingMode.indexOf("append")===0?"append":"new")});
+importFiles(takeFiles(this),S.pendingMode.indexOf("append")===0?"append":"new")});
+["file-media","file-png","file-cam"].forEach(function(id){
+$(id).addEventListener("cancel",function(){
+toast("No elegiste nada. Toca de nuevo cuando quieras.")})});
 
 /* ---------- Abrir proyecto y extras ---------- */
 function revokeExtras(){Object.keys(S.extras).forEach(function(k){
@@ -3256,26 +3337,38 @@ setChips("txt-anim-in",t.animIn);
 setChips("txt-anim-loop",t.animLoop)}
 
 /* Archivos extra (música, capas, fondo, personaje) */
-function extraFile(inputId,key,apply){
-$(inputId).addEventListener("change",async function(){
-var f=this.files&&this.files[0];this.value="";
-var p=current();if(!f||!p)return;
-if(f.size>MAX_FILE){toast("Ese archivo pesa demasiado");return}
+function extraFile(inputId,key,want,apply){
+var inp=$(inputId);if(!inp)return;
+inp.addEventListener("cancel",function(){
+toast("No elegiste nada. Toca de nuevo cuando quieras.")});
+inp.addEventListener("change",async function(){
+var files=takeFiles(this);
+var f=files[0],p=current();
+if(!f)return;
+if(!p){toast("Abre un proyecto primero.");return}
+if(f.size>MAX_FILE){toast("Ese archivo pesa demasiado (más de 200 MB). Elige uno más ligero.");return}
+var k=await classifyFile(f);
+if(want.indexOf(k)<0){
+toast(want[0]==="audio"?"Eso no es música. Elige una canción de tu galería.":
+want.indexOf("video")>=0?"Eso no es una imagen ni un video. Elige uno de tu galería.":
+"Eso no es una foto. Elige una imagen de tu galería.");
+return}
+toast("Importando de tu galería…");
 try{await idbPut(p.id+":"+key,f)}catch(e){
-toast("No pude guardar ese archivo");return}
+toast("No pude guardar ese archivo. Revisa el espacio libre del teléfono.");return}
 apply(f,p);
 await loadExtras(p);
 commit(true);renderAll();syncPanels()})}
-extraFile("file-audio","music",function(f,p){
+extraFile("file-audio","music",["audio"],function(f,p){
 p.settings.musicName=f.name;toast("Música puesta: "+f.name)});
-extraFile("file-overlay","overlay",function(f,p){
+extraFile("file-overlay","overlay",["photo","video"],function(f,p){
 p.settings.overlay.on=true;p.settings.overlay.name=f.name;
-toast("Imagen puesta encima del video")});
-extraFile("file-bg","bg",function(f,p){
-p.settings.bg="img";toast("Foto de fondo puesta")});
-extraFile("file-avatar","avatar",function(f,p){
+toast("Se agregó encima del video: "+f.name)});
+extraFile("file-bg","bg",["photo"],function(f,p){
+p.settings.bg="img";toast("Se agregó el fondo: "+f.name)});
+extraFile("file-avatar","avatar",["photo"],function(f,p){
 p.settings.avatar.on=true;p.settings.avatar.src="custom";
-toast("Tu foto ya es el personaje")});
+toast("Se agregó tu foto como personaje: "+f.name)});
 
 /* Voz grabada + modulador simple */
 var recState=null;
